@@ -1,0 +1,9 @@
+{
+  "install": "command -v python3 >/dev/null && test -f Clock/index.html && test -f Clock/style.css && test -f Clock/app.js && if command -v node >/dev/null; then node --check Clock/app.js; fi",
+  "terminals": [
+    {
+      "name": "Preview Server",
+      "command": "python3 -m http.server 8000 --directory Clock"
+    }
+  ]
+}
