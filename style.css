@@ -1,0 +1,1518 @@
+/* ==========================================================================
+   Chronos Web - 時刻表示サイト スタイルシート
+   ========================================================================== */
+
+:root {
+  --font-mono: 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+  --font-sans: 'Noto Sans JP', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --transition-speed: 0.3s;
+}
+
+/* テーマ定義: Midnight (デフォルト) */
+body[data-theme="midnight"] {
+  --bg-color: #0b0f19;
+  --bg-gradient: radial-gradient(circle at 50% 20%, #172554 0%, #0b0f19 75%);
+  --card-bg: rgba(17, 24, 39, 0.75);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-color: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --accent-secondary: #818cf8;
+  --clock-glow: 0 0 40px rgba(56, 189, 248, 0.25);
+  --hand-sec-color: #ef4444;
+}
+
+/* テーマ定義: Cyber Neon */
+body[data-theme="cyber"] {
+  --bg-color: #050505;
+  --bg-gradient: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #050505 80%);
+  --card-bg: rgba(10, 10, 15, 0.85);
+  --card-border: rgba(34, 211, 238, 0.3);
+  --text-main: #22d3ee;
+  --text-muted: #f43f5e;
+  --accent-color: #06b6d4;
+  --accent-glow: rgba(34, 211, 238, 0.6);
+  --accent-secondary: #f43f5e;
+  --clock-glow: 0 0 50px rgba(34, 211, 238, 0.45);
+  --hand-sec-color: #f43f5e;
+}
+
+/* テーマ定義: Aurora */
+body[data-theme="aurora"] {
+  --bg-color: #041f1e;
+  --bg-gradient: linear-gradient(135deg, #064e3b 0%, #0f172a 50%, #1e1b4b 100%);
+  --card-bg: rgba(6, 78, 59, 0.25);
+  --card-border: rgba(52, 211, 153, 0.2);
+  --text-main: #ecfdf5;
+  --text-muted: #a7f3d0;
+  --accent-color: #34d399;
+  --accent-glow: rgba(52, 211, 153, 0.4);
+  --accent-secondary: #6ee7b7;
+  --clock-glow: 0 0 40px rgba(52, 211, 153, 0.3);
+  --hand-sec-color: #fbbf24;
+}
+
+/* テーマ定義: Minimal Light */
+body[data-theme="light"] {
+  --bg-color: #f1f5f9;
+  --bg-gradient: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(0, 0, 0, 0.08);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --accent-color: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.2);
+  --accent-secondary: #4f46e5;
+  --clock-glow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  --hand-sec-color: #dc2626;
+}
+
+/* リセット & ベーススタイル */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-color);
+  background-image: var(--bg-gradient);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background var(--transition-speed), color var(--transition-speed);
+  overflow-x: hidden;
+}
+
+/* アプリケーション全体コンテナ */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1300px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ヘッダー */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+.logo-text {
+  background: linear-gradient(135deg, var(--text-main), var(--accent-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ナビゲーションタブ */
+.nav-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 0.35rem;
+  border-radius: 0.85rem;
+  gap: 0.35rem;
+  border: 1px solid var(--card-border);
+}
+
+.nav-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.nav-tab:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-tab.active {
+  color: var(--text-main);
+  background: var(--accent-color);
+  color: #fff;
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+
+body[data-theme="light"] .nav-tab.active {
+  color: #ffffff;
+}
+
+/* アクションボタン & テーマ選択 */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.action-btn {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: var(--accent-color);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.theme-selector select {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.theme-selector select option {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+/* メインコンテンツ */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-panel {
+  display: none;
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* クロックカード共通 */
+.clock-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.75rem;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 1. デジタル時計 */
+.date-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.date-primary {
+  font-size: clamp(1.2rem, 4.5vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  text-align: center;
+}
+
+.date-sub {
+  display: flex;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--card-border);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.timezone-badge {
+  color: var(--accent-color);
+  border-color: var(--accent-glow);
+}
+
+.time-display-wrapper {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.digital-time {
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 11vw, 7.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  text-shadow: var(--clock-glow);
+  line-height: 1;
+  user-select: none;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.time-sep {
+  display: inline-block;
+  margin: 0 0.1em;
+  color: var(--accent-color);
+  transition: opacity 0.2s ease;
+}
+
+.time-sep.blink {
+  opacity: 0.2;
+}
+
+.millis {
+  font-size: 0.38em;
+  color: var(--accent-color);
+  font-weight: 500;
+  margin-left: 0.15em;
+  min-width: 2.8em;
+  display: inline-block;
+}
+
+.ampm-indicator {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-secondary);
+  background: rgba(129, 140, 248, 0.1);
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(129, 140, 248, 0.2);
+}
+
+/* クイックトグル */
+.clock-options {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.toggle-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.toggle-control input {
+  display: none;
+}
+
+.slider {
+  width: 40px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  position: relative;
+  transition: background 0.3s;
+}
+
+.slider::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toggle-control input:checked + .slider {
+  background: var(--accent-color);
+}
+
+.toggle-control input:checked + .slider::after {
+  transform: translateX(18px);
+}
+
+/* 進捗バー */
+.progress-section {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--card-border);
+}
+
+.progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.progress-bar-bg {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-secondary), var(--accent-color));
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+/* 2. アナログ時計 */
+.analog-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 0;
+}
+
+.analog-face {
+  --clock-size: clamp(230px, 68vw, 380px);
+  width: var(--clock-size);
+  height: var(--clock-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.3) 100%);
+  border: 6px solid var(--card-border);
+  box-shadow: 0 0 40px rgba(0,0,0,0.5), inset 0 0 25px rgba(0,0,0,0.4);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dial-marks {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.dial-mark {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform-origin: 50% calc(var(--clock-size) / 2 - 8px);
+  width: 3px;
+  height: 14px;
+  background: var(--text-muted);
+  opacity: 0.45;
+  border-radius: 2px;
+}
+
+.dial-mark.major {
+  height: 18px;
+  width: 4px;
+  background: var(--accent-color);
+  opacity: 0.9;
+}
+
+.dial-number {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  left: calc(50% - 15px);
+  top: 24px;
+  text-align: center;
+  line-height: 30px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+  font-weight: 700;
+  color: var(--text-main);
+  transform-origin: 15px calc(var(--clock-size) / 2 - 24px);
+}
+
+.hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: 50% 100%;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.hand-hour {
+  width: 7px;
+  height: 28%;
+  background: var(--text-main);
+  margin-left: -3.5px;
+  z-index: 2;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.hand-min {
+  width: 5px;
+  height: 40%;
+  background: var(--accent-color);
+  margin-left: -2.5px;
+  z-index: 3;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.hand-sec {
+  width: 2.5px;
+  height: 46%;
+  background: var(--hand-sec-color);
+  margin-left: -1.25px;
+  z-index: 4;
+}
+
+.clock-center-pin {
+  width: 14px;
+  height: 14px;
+  background: var(--hand-sec-color);
+  border-radius: 50%;
+  position: absolute;
+  z-index: 5;
+  box-shadow: 0 0 8px rgba(0,0,0,0.4);
+}
+
+.analog-meta {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.analog-digital-sub {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-color);
+  letter-spacing: 0.05em;
+}
+
+.analog-date-sub {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* 3. 世界時計 */
+.world-clock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1.5rem;
+}
+
+.world-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.world-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.world-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.world-city-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.world-city-flag {
+  font-size: 1.5rem;
+}
+
+.world-city-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.world-day-night {
+  font-size: 1.3rem;
+}
+
+.world-diff-badge {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.world-time {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent-color);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.world-date {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* 4. タイマー & ストップウォッチ */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.tool-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tool-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--text-muted);
+}
+
+.stopwatch-display,
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-shadow: var(--clock-glow);
+  margin-bottom: 1.75rem;
+}
+
+.timer-presets {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.preset-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.preset-btn:hover {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.tool-buttons {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 320px;
+}
+
+.btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: #fff;
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #ef4444;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.lap-list-container {
+  width: 100%;
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 1.5rem;
+  padding-right: 0.25rem;
+}
+
+.lap-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lap-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0.8rem;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+/* フッター */
+.app-footer {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sep {
+  opacity: 0.5;
+}
+
+.footer-tip {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* 5. デイリー目標カウントダウン */
+.countdown-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.countdown-header-block {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.countdown-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--text-main);
+}
+
+.countdown-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.countdown-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.75rem;
+}
+
+.countdown-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  padding: 2rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: relative;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.countdown-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  border-color: var(--accent-color);
+}
+
+.countdown-card.highlight-card {
+  border: 2px solid var(--accent-color);
+  box-shadow: 0 10px 35px var(--accent-glow);
+  background: linear-gradient(145deg, var(--card-bg), rgba(56, 189, 248, 0.08));
+}
+
+.countdown-card.target-passed {
+  border-color: rgba(34, 197, 94, 0.4);
+  background: linear-gradient(145deg, var(--card-bg), rgba(34, 197, 94, 0.06));
+}
+
+.cd-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cd-badge-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cd-icon {
+  font-size: 1.6rem;
+}
+
+.cd-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.cd-target-time {
+  display: flex;
+  align-items: center;
+}
+
+.time-edit-input {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--card-border);
+  color: var(--accent-color);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.6rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.time-edit-input:hover,
+.time-edit-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.cd-timer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cd-time-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cd-digits {
+  font-family: var(--font-mono);
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  text-shadow: var(--clock-glow);
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.cd-digits.highlight-digits {
+  color: var(--accent-color);
+}
+
+.cd-digits.passed-digits {
+  color: #4ade80;
+  font-size: 1.85rem;
+}
+
+.cd-status {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-height: 1.4rem;
+}
+
+.cd-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cd-progress-bar-bg {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.cd-progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-secondary), var(--accent-color));
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.countdown-card.target-passed .cd-progress-bar-fill {
+  background: #22c55e;
+}
+
+.cd-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.countdown-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.btn-subtle {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  padding: 0.5rem 1.1rem;
+  border-radius: 0.65rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-subtle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+  border-color: var(--accent-color);
+}
+
+.cd-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* NTP 同期関連スタイル */
+.ntp-status-btn {
+  width: auto !important;
+  padding: 0 0.75rem !important;
+  gap: 0.45rem;
+  font-size: 0.82rem !important;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.ntp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.ntp-dot.dot-synced {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.ntp-dot.dot-syncing {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  animation: pulse 1s infinite alternate;
+}
+
+.ntp-dot.dot-warn {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+}
+
+@keyframes pulse {
+  from { transform: scale(0.85); opacity: 0.6; }
+  to { transform: scale(1.2); opacity: 1; }
+}
+
+.ntp-badge {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.ntp-badge:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* モーダルダイアログ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-dialog {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  max-width: 500px;
+  width: 100%;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: var(--text-main);
+  animation: modalScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScale {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.75rem;
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  transition: all 0.2s;
+}
+
+.modal-close:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ntp-info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--card-border);
+}
+
+.ntp-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.ntp-info-label {
+  color: var(--text-muted);
+}
+
+.ntp-info-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.ntp-info-value.highlight {
+  color: var(--accent-color);
+  font-size: 1.05rem;
+}
+
+.ntp-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   レスポンシブデザイン詳細定義 (Mobile First & Adaptive Breakpoints)
+   ========================================================================== */
+
+/* タブバーのスクロールバー非表示 & スムーズスクロール */
+.nav-tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* 1. タブレット・中間サイズ (992px以下) */
+@media (max-width: 992px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .nav-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .nav-tab {
+    flex-shrink: 0;
+  }
+
+  .clock-card {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .countdown-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+/* 2. スマートフォン・小型端末 (768px以下) */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 0.6rem;
+  }
+
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
+    gap: 0.75rem;
+  }
+
+  /* 上段: ロゴとアクションを左右配置 */
+  .logo {
+    order: 1;
+    font-size: 1.2rem;
+  }
+
+  .logo-icon {
+    font-size: 1.35rem;
+  }
+
+  .header-actions {
+    order: 2;
+    gap: 0.45rem;
+  }
+
+  .action-btn {
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 0.95rem;
+    border-radius: 0.5rem;
+  }
+
+  .theme-selector select {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
+    border-radius: 0.5rem;
+  }
+
+  /* 下段: タブメニューを全幅の横スクロールバーとして配置 */
+  .nav-tabs {
+    order: 3;
+    display: flex;
+    overflow-x: auto;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .nav-tab {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    border-radius: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  /* クロックカード */
+  .clock-card {
+    padding: 1.75rem 1rem;
+    border-radius: 1.25rem;
+  }
+
+  /* デジタル時計表示のスマホ最適化 */
+  .date-section {
+    margin-bottom: 1.25rem;
+    gap: 0.5rem;
+  }
+
+  .date-primary {
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+
+  .time-display-wrapper {
+    margin: 0.75rem 0 1.5rem;
+    gap: 0.4rem 0.6rem;
+  }
+
+  .digital-time {
+    font-size: clamp(2.2rem, 10.5vw, 4.2rem);
+  }
+
+  .millis {
+    font-size: 0.35em;
+  }
+
+  .ampm-indicator {
+    font-size: 0.95rem;
+    padding: 0.2rem 0.45rem;
+  }
+
+  .clock-options {
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .toggle-control {
+    font-size: 0.82rem;
+  }
+
+  .slider {
+    width: 36px;
+    height: 20px;
+  }
+
+  .slider::after {
+    width: 14px;
+    height: 14px;
+  }
+
+  .toggle-control input:checked + .slider::after {
+    transform: translateX(16px);
+  }
+
+  .progress-section {
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+
+  .progress-labels {
+    font-size: 0.78rem;
+  }
+
+  /* アナログ時計 */
+  .analog-wrapper {
+    padding: 0.75rem 0;
+  }
+
+  .analog-meta {
+    margin-top: 1rem;
+  }
+
+  .analog-digital-sub {
+    font-size: 1.45rem;
+  }
+
+  .analog-date-sub {
+    font-size: 0.88rem;
+  }
+
+  /* カウントダウンカード */
+  .countdown-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .countdown-card {
+    padding: 1.4rem 1.15rem;
+    border-radius: 1.15rem;
+  }
+
+  .cd-name {
+    font-size: 1.05rem;
+  }
+
+  .cd-digits {
+    font-size: clamp(1.4rem, 6vw, 1.9rem);
+    letter-spacing: -0.01em;
+  }
+
+  .cd-digits.passed-digits {
+    font-size: 1.3rem;
+  }
+
+  .cd-status {
+    font-size: 0.85rem;
+  }
+
+  /* 世界時計 */
+  .world-clock-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .world-card {
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .world-time {
+    font-size: 1.85rem;
+  }
+
+  /* ストップウォッチ & タイマー */
+  .tools-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .tool-card {
+    padding: 1.5rem 1.15rem;
+    border-radius: 1.15rem;
+  }
+
+  .stopwatch-display,
+  .timer-display {
+    font-size: 2.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .timer-presets {
+    gap: 0.4rem;
+  }
+
+  .preset-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .tool-buttons {
+    max-width: 100%;
+  }
+
+  .btn {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  /* フッター */
+  .app-footer {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* 3. コンパクトスマホ (400px以下) */
+@media (max-width: 400px) {
+  .app-container {
+    padding: 0.4rem;
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .digital-time {
+    font-size: 2rem;
+  }
+
+  .cd-digits {
+    font-size: 1.25rem;
+  }
+
+  .time-edit-input {
+    font-size: 0.88rem;
+    padding: 0.2rem 0.4rem;
+  }
+}
+
+/* --- セキュリティ修正で追加: インラインstyleの代替 --- */
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.cd-status-urgent {
+  color: #f87171;
+  font-weight: 700;
+}

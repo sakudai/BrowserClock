@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- セキュリティ: 読み込み・通信先を必要最小限に限定 (インラインスクリプト/インラインstyle属性は禁止) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.nict.go.jp https://cloudflare.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Smart Clock - リアルタイム時計</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body data-theme="midnight">
+  <div class="app-container">
+    <!-- ヘッダー / ナビゲーション -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">⏱️</span>
+        <span class="logo-text">Chronos Web</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="digital" role="tab" aria-selected="true">
+          <span class="tab-icon">🔢</span> デジタル
+        </button>
+        <button class="nav-tab" data-tab="analog" role="tab" aria-selected="false">
+          <span class="tab-icon">🕒</span> アナログ
+        </button>
+        <button class="nav-tab" data-tab="world" role="tab" aria-selected="false">
+          <span class="tab-icon">🌍</span> 世界時計
+        </button>
+        <button class="nav-tab" data-tab="countdown" role="tab" aria-selected="false">
+          <span class="tab-icon">🎯</span> カウントダウン
+        </button>
+        <button class="nav-tab" data-tab="tools" role="tab" aria-selected="false">
+          <span class="tab-icon">⏳</span> タイマー / 計測
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-ntp-status" class="action-btn ntp-status-btn" title="NTP時刻同期ステータス (クリックして詳細)">
+          <span class="ntp-dot dot-syncing" id="ntp-dot"></span>
+          <span class="ntp-header-text" id="ntp-header-text">NTP</span>
+        </button>
+        <button id="btn-chime" class="action-btn" title="時報音の切り替え">
+          <span id="chime-icon">🔔</span>
+        </button>
+        <button id="btn-fullscreen" class="action-btn" title="全画面表示 (F11相当)">
+          <span>⛶</span>
+        </button>
+        <div class="theme-selector">
+          <select id="theme-select" title="テーマ変更">
+            <option value="midnight">🌙 Midnight Dark</option>
+            <option value="cyber">⚡ Cyber Neon</option>
+            <option value="aurora">🌌 Aurora Borealis</option>
+            <option value="light">☀️ Minimal Light</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- 1. デジタル時計タブ -->
+      <section id="tab-digital" class="tab-panel active">
+        <div class="clock-card digital-view">
+          <div class="date-section">
+            <div class="date-primary" id="date-display">----年--月--日 (曜日)</div>
+            <div class="date-sub">
+              <span class="badge" id="wareki-display">令和-年</span>
+              <span class="badge timezone-badge" id="tz-display">JST (UTC+9)</span>
+              <span class="badge" id="week-number">第--週</span>
+              <span class="badge ntp-badge" id="ntp-badge" title="クリックしてNTP詳細と手動同期">📡 NTP同期中...</span>
+            </div>
+          </div>
+
+          <div class="time-display-wrapper">
+            <div class="digital-time" id="digital-clock">
+              <span id="hours">00</span>
+              <span class="time-sep">:</span>
+              <span id="minutes">00</span>
+              <span class="time-sep">:</span>
+              <span id="seconds">00</span>
+              <span class="millis" id="millis">.000</span>
+            </div>
+            <div class="ampm-indicator" id="ampm-indicator">24H</div>
+          </div>
+
+          <!-- クイック設定バー -->
+          <div class="clock-options">
+            <label class="toggle-control">
+              <input type="checkbox" id="toggle-24h" checked>
+              <span class="slider"></span>
+              <span class="label-text">24時間表記</span>
+            </label>
+            <label class="toggle-control">
+              <input type="checkbox" id="toggle-millis" checked>
+              <span class="slider"></span>
+              <span class="label-text">ミリ秒表示</span>
+            </label>
+            <label class="toggle-control">
+              <input type="checkbox" id="toggle-blinking" checked>
+              <span class="slider"></span>
+              <span class="label-text">コロン点滅</span>
+            </label>
+          </div>
+
+          <!-- タイムプログレスバー -->
+          <div class="progress-section">
+            <div class="progress-item">
+              <div class="progress-labels">
+                <span>今日の一日の進行</span>
+                <span id="day-progress-text">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="day-progress-bar"></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-labels">
+                <span>現在の時間の進行 (分)</span>
+                <span id="hour-progress-text">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="hour-progress-bar"></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-labels">
+                <span>今年の経過率</span>
+                <span id="year-progress-text">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="year-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. アナログ時計タブ -->
+      <section id="tab-analog" class="tab-panel">
+        <div class="clock-card analog-view">
+          <div class="analog-wrapper">
+            <div class="analog-face" id="analog-face">
+              <!-- 時計の目盛りはJavaScriptで自動生成 -->
+              <div class="dial-marks" id="dial-marks"></div>
+              
+              <div class="hand hand-hour" id="hand-hour"></div>
+              <div class="hand hand-min" id="hand-min"></div>
+              <div class="hand hand-sec" id="hand-sec"></div>
+              <div class="clock-center-pin"></div>
+            </div>
+          </div>
+          <div class="analog-meta">
+            <div class="analog-digital-sub" id="analog-digital-sub">00:00:00</div>
+            <div class="analog-date-sub" id="analog-date-sub">----年--月--日</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 世界時計タブ -->
+      <section id="tab-world" class="tab-panel">
+        <div class="world-clock-grid" id="world-clock-grid">
+          <!-- JSで主要都市カードを動的生成 -->
+        </div>
+      </section>
+
+      <!-- 4. タイマー & ストップウォッチタブ -->
+      <section id="tab-tools" class="tab-panel">
+        <div class="tools-grid">
+          <!-- ストップウォッチ -->
+          <div class="tool-card">
+            <h3 class="tool-title">⏱️ ストップウォッチ</h3>
+            <div class="stopwatch-display" id="sw-display">00:00:00.00</div>
+            <div class="tool-buttons">
+              <button class="btn btn-primary" id="btn-sw-start">スタート</button>
+              <button class="btn btn-secondary" id="btn-sw-lap" disabled>ラップ</button>
+              <button class="btn btn-danger" id="btn-sw-reset" disabled>リセット</button>
+            </div>
+            <div class="lap-list-container">
+              <ul class="lap-list" id="sw-lap-list"></ul>
+            </div>
+          </div>
+
+          <!-- タイマー -->
+          <div class="tool-card">
+            <h3 class="tool-title">⏳ カウントダウンタイマー</h3>
+            <div class="timer-display" id="timer-display">03:00</div>
+            
+            <div class="timer-presets">
+              <button class="preset-btn" data-sec="60">1分</button>
+              <button class="preset-btn" data-sec="180">3分</button>
+              <button class="preset-btn" data-sec="300">5分</button>
+              <button class="preset-btn" data-sec="600">10分</button>
+              <button class="preset-btn" data-sec="1500">25分(ポモドーロ)</button>
+            </div>
+
+            <div class="tool-buttons">
+              <button class="btn btn-primary" id="btn-timer-start">スタート</button>
+              <button class="btn btn-danger" id="btn-timer-reset">リセット</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. デイリーカウントダウンタブ (正午・定時・終電) -->
+      <section id="tab-countdown" class="tab-panel">
+        <div class="countdown-container">
+          <div class="countdown-header-block">
+            <h2 class="countdown-title">🎯 デイリー目標カウントダウン</h2>
+            <p class="countdown-subtitle">今日一日の節目となる時刻までの残り時間と進捗状況</p>
+          </div>
+
+          <div class="countdown-cards-grid">
+            <!-- 1. 正午 (12:00) -->
+            <div class="countdown-card" id="card-noon">
+              <div class="cd-card-top">
+                <div class="cd-badge-label">
+                  <span class="cd-icon">🍱</span>
+                  <span class="cd-name">お昼休み・正午</span>
+                </div>
+                <div class="cd-target-time">
+                  <input type="time" id="target-time-noon" value="12:00" class="time-edit-input" title="目標時刻を変更可能">
+                </div>
+              </div>
+              
+              <div class="cd-timer-wrap">
+                <div class="cd-time-label">残り時間</div>
+                <div class="cd-digits" id="cd-noon-time">--:--:--</div>
+              </div>
+
+              <div class="cd-status" id="cd-noon-status">計算中...</div>
+
+              <div class="cd-progress-wrap">
+                <div class="cd-progress-bar-bg">
+                  <div class="cd-progress-bar-fill" id="cd-noon-progress"></div>
+                </div>
+                <div class="cd-progress-info">
+                  <span>午前進捗 (9:00〜12:00)</span>
+                  <span class="cd-progress-text" id="cd-noon-pct">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 定時 (18:00) -->
+            <div class="countdown-card highlight-card" id="card-work">
+              <div class="cd-card-top">
+                <div class="cd-badge-label">
+                  <span class="cd-icon">💼</span>
+                  <span class="cd-name">定時退勤</span>
+                </div>
+                <div class="cd-target-time">
+                  <input type="time" id="target-time-work" value="18:00" class="time-edit-input" title="目標時刻を変更可能">
+                </div>
+              </div>
+
+              <div class="cd-timer-wrap">
+                <div class="cd-time-label">残り時間</div>
+                <div class="cd-digits highlight-digits" id="cd-work-time">--:--:--</div>
+              </div>
+
+              <div class="cd-status" id="cd-work-status">計算中...</div>
+
+              <div class="cd-progress-wrap">
+                <div class="cd-progress-bar-bg">
+                  <div class="cd-progress-bar-fill" id="cd-work-progress"></div>
+                </div>
+                <div class="cd-progress-info">
+                  <span>勤務消化率 (9:00〜18:00)</span>
+                  <span class="cd-progress-text" id="cd-work-pct">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 終電 (23:30) -->
+            <div class="countdown-card" id="card-train">
+              <div class="cd-card-top">
+                <div class="cd-badge-label">
+                  <span class="cd-icon">🚃</span>
+                  <span class="cd-name">終電</span>
+                </div>
+                <div class="cd-target-time">
+                  <input type="time" id="target-time-train" value="23:30" class="time-edit-input" title="目標時刻を変更可能">
+                </div>
+              </div>
+
+              <div class="cd-timer-wrap">
+                <div class="cd-time-label">残り時間</div>
+                <div class="cd-digits" id="cd-train-time">--:--:--</div>
+              </div>
+
+              <div class="cd-status" id="cd-train-status">計算中...</div>
+
+              <div class="cd-progress-wrap">
+                <div class="cd-progress-bar-bg">
+                  <div class="cd-progress-bar-fill" id="cd-train-progress"></div>
+                </div>
+                <div class="cd-progress-info">
+                  <span>今日の進行度</span>
+                  <span class="cd-progress-text" id="cd-train-pct">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="countdown-actions">
+            <button class="btn-subtle" id="btn-reset-targets">🔄 目標時刻をデフォルト(12:00 / 18:00 / 23:30)に戻す</button>
+            <span class="cd-hint">💡 目標時刻はクリックして自由に編集可能です（ブラウザに自動保存されます）</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="app-footer">
+      <div class="footer-info">
+        <span>© 2026 Chronos Web Clock</span>
+        <span class="sep">•</span>
+        <span id="footer-ntp-drift">NTP補正: --</span>
+        <span class="sep">•</span>
+        <span id="footer-battery">バッテリー: --</span>
+        <span class="sep">•</span>
+        <span id="footer-online">オンライン</span>
+      </div>
+      <div class="footer-tip">
+        <span>💡 [F11] キーでブラウザを全画面表示にすると、置き時計として使えます</span>
+      </div>
+    </footer>
+
+    <!-- NTP 同期詳細モーダル -->
+    <div id="ntp-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ntp-modal-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="ntp-modal-title">📡 日本標準時 (NTP) 時刻同期詳細</h3>
+          <button class="modal-close" id="btn-close-ntp-modal" aria-label="閉じる">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="ntp-info-grid">
+            <div class="ntp-info-row">
+              <span class="ntp-info-label">同期状態:</span>
+              <span class="ntp-info-value" id="ntp-modal-status">同期中...</span>
+            </div>
+            <div class="ntp-info-row">
+              <span class="ntp-info-label">参照サーバー:</span>
+              <span class="ntp-info-value" id="ntp-modal-server">NICT (日本標準時・原子時計)</span>
+            </div>
+            <div class="ntp-info-row">
+              <span class="ntp-info-label">端末時計のズレ (補正値):</span>
+              <span class="ntp-info-value highlight" id="ntp-modal-offset">0 ms</span>
+            </div>
+            <div class="ntp-info-row">
+              <span class="ntp-info-label">往復遅延 (RTT):</span>
+              <span class="ntp-info-value" id="ntp-modal-rtt">0 ms</span>
+            </div>
+            <div class="ntp-info-row">
+              <span class="ntp-info-label">最終同期時刻:</span>
+              <span class="ntp-info-value" id="ntp-modal-last-sync">--:--:--</span>
+            </div>
+          </div>
+          <p class="ntp-note">
+            ※ 国立研究開発法人情報通信研究機構（NICT）およびCloudflare Stratum 1の原子時計サーバーを参照し、往復遅延（RTT/2）を補正した高精度な日本標準時（JST）をミリ秒単位で反映しています。
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="btn-manual-sync">🔄 今すぐ再同期</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
